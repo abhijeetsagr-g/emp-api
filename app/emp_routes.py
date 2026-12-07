@@ -9,7 +9,7 @@ from .utils import roles_required, validate_employee
 blp = Blueprint("employees", __name__, url_prefix="/employees")
 
 # Create employee
-@blp.route("", methods=["POST"])
+@blp.route("/create", methods=["POST"])
 @blp.doc(security=[{"bearerAuth":[]}])
 @blp.arguments(CreateSchema)
 @roles_required("hr", "admin")
@@ -21,7 +21,7 @@ def create_emp(data):
   
   # defaults to intern since HR can create a user too
   data["role"] = "intern"
-  data["is_delected"] = False
+  data["is_deleted"] = False
 
   try:
     result = employees.insert_one(data)
@@ -63,4 +63,3 @@ def edit_emp(data, emp_id):
   return {"message": "updated"}
 
 
-# Asign New Role

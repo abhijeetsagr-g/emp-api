@@ -32,7 +32,7 @@ def roles_required(*allowed):
 def validate_employee(id):
   emp = ObjectId.is_valid(id) and employees.find_one({
     "_id" : ObjectId(id),
-    "is_delected": False
+    "is_deleted": False
     })
 
   if not emp:
