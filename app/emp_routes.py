@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import current_user
 from pymongo.errors import DuplicateKeyError
@@ -37,8 +38,6 @@ def create_emp(data):
 @blp.arguments(EditSchema)
 def edit_emp(data, emp_id):
   emp = validate_employee(emp_id)
-  if not emp:
-      abort(404, message="Employee Not Found")
 
   if emp["role"] == "admin" and current_user["role"] != "admin":
       abort(403, message="Non-admin can't edit an admin")
@@ -51,7 +50,7 @@ def edit_emp(data, emp_id):
       if manager_id == emp_id:
           abort(400, message="Cannot be your own manager")
       if not validate_employee(manager_id):
-          abort(404, message="Manager Not Found")
+          abort(404, message="Manager not Found")
 
   email = data.get("email")
   
@@ -62,4 +61,36 @@ def edit_emp(data, emp_id):
   employees.update_one({"_id": emp["_id"]}, {"$set": data})
   return {"message": "updated"}
 
+# Assign Role
+@blp.route("/<emp_id>/role", methods=["PATCH"])
+@blp.doc(security=[{"bearerAuth": []}])
+@roles_required("admin")
+@blp.arguments(AssignRoleSchema)
+def assign_role(data, emp_id):
+  emp = validate_employee(emp_id)
 
+  if emp["_id"] == current_user["_id"]:
+    abort(403, message="Can't change your own role")
+
+  employees.update_one({"_id": emp["_id"]}, {"$set": data})
+  return {"message": "new role assigned"}
+
+
+# Delete Employee
+@blp.route("/<emp_id>", methods=["DELETE"])
+@blp.doc(security=[{"bearerAuth": []}])
+@roles_required("admin")
+def delete_employee(emp_id):
+  emp = validate_employee(emp_id)
+
+  if emp["_id"] == current_user["_id"]:
+    abort(403, message="Can't delete yourself")
+
+  # soft delete, not removing from the database.
+  employees.update_one(
+    {"_id": emp["_id"]}, {"$set" : {
+    "is_deleted" : True,
+    "deleted_at" : datetime.now(timezone.utc)
+  }})
+
+  return {"message" : "deleted successfully"}

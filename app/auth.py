@@ -18,8 +18,8 @@ def login(data):
   token = create_access_token(identity=str(user["_id"]))   # id must be a string
   return {"access_token": token}
 
-@blp.route("/me")
-@blp.doc(security=[{"bearerAuth": []}])  # shows the lock in Swagger
+@blp.route("/me", methods=["GET"])
+@blp.doc(security=[{"bearerAuth": []}])
 @jwt_required()
 def me():
   return {"name": current_user["name"], "role": current_user["role"]}
