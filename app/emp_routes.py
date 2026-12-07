@@ -1,11 +1,11 @@
 from datetime import datetime, timezone
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import current_user
+from flask_jwt_extended import current_user, jwt_required
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import generate_password_hash
 from app.schemas import CreateSchema, EditSchema, AssignRoleSchema
 from .db import employees
-from .utils import roles_required, validate_employee
+from .utils import roles_required, validate_employee, ROLES
 
 blp = Blueprint("employees", __name__, url_prefix="/employees")
 
@@ -80,7 +80,7 @@ def assign_role(data, emp_id):
 @blp.route("/<emp_id>", methods=["DELETE"])
 @blp.doc(security=[{"bearerAuth": []}])
 @roles_required("admin")
-def delete_employee(emp_id):
+def del_emp(emp_id):
   emp = validate_employee(emp_id)
 
   if emp["_id"] == current_user["_id"]:
@@ -94,3 +94,30 @@ def delete_employee(emp_id):
   }})
 
   return {"message" : "deleted successfully"}
+
+
+# Check Salary
+@blp.route("/<emp_id>/salary", methods=["GET"])
+@blp.doc(security=[{"bearerAuth": []}])
+@jwt_required()
+def salary_cal(emp_id):
+  emp = validate_employee(emp_id)
+  if (emp["_id"] != current_user["_id"]):
+    if (emp["role"] not in ["admin", "hr"]):
+      abort(403, message="Can't be accessed")
+  
+  level, base, allowance = ROLES[emp["role"]]    # here emp IS correct
+  reports = employees.count_documents({"manager_id": emp_id, "is_deleted": False})
+
+  allowance_amount = base * allowance
+  bonus = reports * 2000      # 2000 per direct report
+
+  return {
+    "role": emp["role"],
+    "level": level,
+    "base": base,
+    "allowance": allowance_amount,
+    "reports": reports,
+    "bonus": bonus,
+    "total": base + allowance_amount + bonus,
+  }

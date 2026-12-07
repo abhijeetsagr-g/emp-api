@@ -6,14 +6,13 @@ from .db import employees
 
 
 ROLES = {  # name: (level, base salary, allowance)
-  "intern": (1, 15000, 0.00),
-  "developer": (2, 50000, 0.10),
-  "team_lead": (3, 80000, 0.15),
-  "manager": (4, 110000, 0.20),
-  "hr": (4, 90000, 0.15),
-  "admin": (5, 150000, 0.25),
+  "intern": (1, 15_000, 0.00),
+  "developer": (2, 50_000, 0.10),
+  "team_lead": (3, 75_000, 0.15),
+  "manager": (4, 1_10_000, 0.20),
+  "hr": (4, 30_000, 0.15),
+  "admin": (5, 1_50_000, 0.25),
 }
-
 
 # Reuable to authorize allowed employee's action
 def roles_required(*allowed):
