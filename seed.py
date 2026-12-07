@@ -1,17 +1,17 @@
 from werkzeug.security import generate_password_hash
 from app.db import employees
 
-# clear previous on each launch
+# clear previous
 employees.delete_many({}) 
 
-# dummy account
-employees.insert_one({
-  "name" : "Admin",
-  "email": "admin@example.com",
-  "password_hash": generate_password_hash("Pass@123"),  # never store the real password
-  "role": "admin",
-  "manager_id": None,
-  "is_deleted": False,
-})
+# seed database with dummy account
+previous_emp_id = None
+for role in ["admin", "manager", "team_lead", "developer", "intern"]:
+    previous_emp_id = employees.insert_one({
+        "name": role.title(), "email": f"{role}@example.com",
+        "password_hash": generate_password_hash("Pass@123"),
+        "role": role, "manager_id": str(previous_emp_id) if previous_emp_id else None,
+        "is_deleted": False,
+    }).inserted_id
 
 print("Seeded")

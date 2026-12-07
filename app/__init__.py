@@ -6,6 +6,7 @@ from bson import ObjectId
 from .db import employees
 
 from .auth import blp as auth_blp
+from .emp_routes import blp as emp_blp
 
 def create_app():
   app = Flask(__name__)
@@ -32,4 +33,5 @@ def create_app():
 
   api = Api(app)
   api.register_blueprint(auth_blp)
+  api.register_blueprint(emp_blp)
   return app
