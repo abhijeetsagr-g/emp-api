@@ -5,8 +5,7 @@ from flask_jwt_extended import JWTManager
 from bson import ObjectId
 from .db import employees
 
-
-def init():
+def create_app():
   app = Flask(__name__)
 
   app.config.update(
@@ -29,3 +28,5 @@ def init():
   def load_user(_header, data):
     return employees.find_one({"_id": ObjectId(data["sub"])}, {"is_delected" : False})
 
+  api = Api(app)
+  return app
