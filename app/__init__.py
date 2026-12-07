@@ -5,6 +5,8 @@ from flask_jwt_extended import JWTManager
 from bson import ObjectId
 from .db import employees
 
+from .auth import blp as auth_blp
+
 def create_app():
   app = Flask(__name__)
 
@@ -29,4 +31,5 @@ def create_app():
     return employees.find_one({"_id": ObjectId(data["sub"])}, {"is_delected" : False})
 
   api = Api(app)
+  api.register_blueprint(auth_blp)
   return app
